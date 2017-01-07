@@ -6,7 +6,7 @@ IntelliJ 对这种scala+java工程提供了良好的支持, 我之前就是在In
 以 
 `jade/src/main/scala/org/k33nteam/jade/propagation/methodplugins/CheckZipEntry.scala`为例:
 
-IAPICheckPlugin是过程内检测的一个基类, 想实现自己的过程内检测逻辑的话,继承与IAPICheckPlugin, 重载getResult, getDesc函数.
+`IAPICheckPlugin`是过程内检测的一个基类, 想实现自己的过程内检测逻辑的话,继承与`IAPICheckPlugin`, 重载`getResult, getDesc`函数.
 
 在getResult函数里, scala语言的威力就体现出来了. 我们这里主要的逻辑是
 
@@ -14,22 +14,23 @@ IAPICheckPlugin是过程内检测的一个基类, 想实现自己的过程内检
 * 去除android.support这种google support class, 不在检测范围内的
 * 读取class的method body, 获取中间码
 * 检测函数中间码是否包含ZipEntry, 如果有,认为出现了ZipEntry
-object CheckZipEntry extends IAPICheckPlugin{
-  final val SCORE = 1f;
-  override def getResult(scene: Scene): Iterable[VulnResult] = {
-    scene.getApplicationClasses().filter(!_.getPackageName.contains("android.support"))
-      .map(_.getMethods.filter(_.hasActiveBody)
-      .filter(sm => checkZipEntry(sm.getActiveBody))
-      .map(VulnResult.toMethodAPIVulnResult(_, getDesc, "ZipEntry usage", score = SCORE)))
-      .flatten
-  }
 
-  def checkZipEntry(body: Body): Boolean = {
-    body.getLocals.exists(_.getType.toString == "java.util.zip.ZipEntry") || body.getParameterLocals.exists(_.getType.toString == "java.util.zip.ZipEntry")
-  }
+`object CheckZipEntry extends IAPICheckPlugin{`
+  `final val SCORE = 1f;`
+  `override def getResult(scene: Scene): Iterable[VulnResult] = {`
+    `scene.getApplicationClasses().filter(!_.getPackageName.contains("android.support"))`
+      `.map(_.getMethods.filter(_.hasActiveBody)`
+      `.filter(sm => checkZipEntry(sm.getActiveBody))`
+      `.map(VulnResult.toMethodAPIVulnResult(_, getDesc, "ZipEntry usage", score = SCORE)))`
+      `.flatten`
+  `}`
 
-  override def getDesc: String = "Scan for ZipEntry vulnerable to unzip directory traversal vulnerability"
-}
+  `def checkZipEntry(body: Body): Boolean = {`
+    `body.getLocals.exists(_.getType.toString == "java.util.zip.ZipEntry") || body.getParameterLocals.exists(_.getType.toString == "java.util.zip.ZipEntry")`
+  `}`
+
+  `override def getDesc: String = "Scan for ZipEntry vulnerable to unzip directory traversal vulnerability"`
+`}`
 在jaadas中可以看到, scala部分代码调用soot部分代码跟java调用完全没有区别, 只不过我们在java里调用代码都加括号, 而scala里如果没有参数的话括号可以略去, 所以看起来有点诡异, 比如下面代码里的_.getMethods其实对应着iterator.getMethods(), 翻译成java代码是
 
 
