@@ -1,7 +1,6 @@
-#JAADAS中的API tracing介绍
-@[author: flanker]
+# JAADAS中的API tracing介绍
 
-##API tracing
+## API tracing
 JAADAS中提供了两种API tracing的方法,分别是intra-procedural 和 inter-procedural.两种方法各有千秋, 当使用者希望快速得到结果而可以容忍精度牺牲时,可采用intra-procedural的办法.如果希望以少部分扫描时间换取精度提升,那么可以适用inter-procedural. 
 
 这两种方法分别基于FlowAnalysis和IFDS框架. 从简到难,我们先介绍Intra-procedural.
@@ -12,7 +11,7 @@ Intra-procedural,顾名思意, 是只考虑函数内的数据流动来进行判�
 
 依托于Soot强大而丰富的API, 使用soot实现过程内分析仅仅需要几句话, 我们下面以JAADAS中提供的CheckSignatureFakeID.scala插件为例, 代码见`jade/src/main/scala/org.k33nteam.jade/propagation/methodplugins/CheckSignatureFakeID.scala`
 
-####CheckSignatureFakeID插件检测目的
+#### CheckSignatureFakeID插件检测目的
 在2014年,FakeID漏洞引发了业界诸多关注,堪称当年严重Android安全漏洞之一. 该漏洞的细节在这里就不赘述了,简单来说, 在校验证书的时候, 证书有可能是返回一个数组. 在早版本的Android中,这个证书数组并不是被系统强制链校验 
 的, 也就是说攻击者可以将一个公开的App签名证书(例如Adobe, Huawei)加入自己的签名链中, 但签名的证书还是攻击者自己的.
 
@@ -77,7 +76,7 @@ lazy val analysis: LocalMustPropagationAnalysis = new LocalMustPropagationAnalys
 
 - 如果该index直接就是一个常量整数且不为0的话, 那么认为这是有漏洞的
 - 如果该index是一个变量,使用`analysis.getResultAtStmt`回答该变量的值是不是可以推定的, 如果是的话, 检查推断值是否为0, 不为0则意味着有漏洞.
-####Improvements
+#### Improvements
 对于一些开发者, 他们会这么做:
 ```python
 for idx in getSignatures():
@@ -94,10 +93,10 @@ return true
 ```
 这种做法是没有漏洞的.
 我们可以检查数组访问语句后的语句块的operator, 来区分这两种情况.
-###Inter-procedural
+### Inter-procedural
 Inter-procedural的分析基于IFDS的后向数据流框架, 需要ICFG支持, 具体代码见`jade/src/java/org.k33nteam.jade/propagation/track/IFDSReachingConstantDefinitions.java`. 它是基于过程内分析的,所以必须需要Soot建立完整的CallGraph, 而不能像fastanalysis一样只需要加载对应的APK即可.
 
-####source生成
+#### source生成
 对于一个数据流分析, 为了加快分析速度, 我们并不针对所有变量实施track, 而是先确定潜在敏感API的调用语句,然后对其参数实施后向追踪. 该部分逻辑通过`manager.getVulnParamAsSource`实现. 
 
 ```java
@@ -117,7 +116,7 @@ return new FlowFunction<TrackFact>() {
 							}
 							final Value value= manager.getVulnParamAsSource(stmt);
 ```	
-####sink处理
+#### sink处理
 数据流有始则必有终.当我们追踪的变量超出作用域,	然而仍然没有变量做接盘侠, 或者变量后向追踪到了一个常量, 那么对于该变量的追踪结束.
 
 对于前者, 这次追踪就无功而返. 对于后者, 这意味着追踪成功, 我们可以将该常量加入变量的可能值域中.
@@ -145,7 +144,7 @@ getNormalFlowFunction:
 ```
 
 在这里, constant泛指string, int等常量, 以及一些static field, 例如https中常见的`ALLOW_ALL_HOSTNAME_VERIFIER`.
-####二次开发建议
+#### 二次开发建议
 目前常量分析的规则已经以groovy引擎的方式实现, 一例如下所示:
 ```groovy
 https:
