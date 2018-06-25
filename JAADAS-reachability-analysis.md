@@ -94,9 +94,9 @@ JAADAS中的reachability analysis基于全局的Call graph，主要代码逻辑�
 ```		
 这里主要有两个问题：FlowDroid的做法是如果一个base object被taint了，那么所有针对这个object的函数调用均返回taint。这会导致大量false postive.
 这里主要有两点修改的地方
--	如果FlowDroid的做法是如果一个base object被taint了，那么所有针对这个object的函数调用均返回taint，这种模拟相对来说有点偷懒。JAADAS在此修改为只继续传播Taintwrapper中已声明的函数,同时继续传播Intent和Bundle中的get系函数
+- 如果FlowDroid的做法是如果一个base object被taint了，那么所有针对这个object的函数调用均返回taint，这种模拟相对来说有点偷懒。JAADAS在此修改为只继续传播Taintwrapper中已声明的函数,同时继续传播Intent和Bundle中的get系函数
 
-同时,在Reachability Analysis中,我们需要将所有的component都包括进来, 所以用`    JadeCfg.setpublic_component_only_enabled(false)`,而在intent dataflow analysis中,由于漏洞利用中一般不考虑不导出的组件,这个参数可以设为true.
+- 在Reachability Analysis中,我们需要将所有的component都包括进来, 所以用`    JadeCfg.setpublic_component_only_enabled(false)`,而在intent dataflow analysis中,由于漏洞利用中一般不考虑不导出的组件,这个参数可以设为true.
 
 在这些参数给定之后,我们调用`generateInfoflowCFG`函数生成全局ICFG和callgraph.
 ## Reachability Analysis
@@ -137,5 +137,5 @@ JAADAS中的reachability analysis基于全局的Call graph，主要代码逻辑�
 ```
 扫描可到达的函数体,检查其中的调用语句是否指向需要权限的系统API. 如果是,那么证明该函数存在权限泄漏.
 
-## 改进点
-JAADAS中数据流分析支持路径回溯, 但Reachability Analysis还没有实现, 建议用BFS实现下.    
+## 权限泄漏检测改进点
+JAADAS中数据流分析支持路径回溯, 但权限泄漏的路径回溯还没有实现, 建议用BFS实现下.    
